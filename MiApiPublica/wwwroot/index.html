@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Inventario</title>
+    <style>
+        /* Fuentes y reset */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e6f0ff; /* azul muy claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal */
+        .container {
+            background: #f0f4ff; /* azul pastel */
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            transition: transform 0.3s;
+        }
+
+            .container:hover {
+                transform: translateY(-5px);
+            }
+
+        h1 {
+            color: #3b5fc0; /* azul fuerte */
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px 15px;
+            border: 2px solid #a2c4ff; /* azul pastel borde */
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+            input[type="text"]:focus {
+                border-color: #3b5fc0;
+                outline: none;
+            }
+
+        button {
+            background: #3b5fc0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+            button:hover {
+                background: #5a7fe0;
+                transform: scale(1.05);
+            }
+
+        /* Resultado de la búsqueda */
+        #resultado {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .producto {
+            background-color: #cce0ff; /* azul pastel suave */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+            .producto span {
+                margin-right: 15px;
+                font-weight: bold;
+                color: #1a3f7c; /* azul oscuro para texto */
+                font-size: 16px;
+            }
+
+                /* Nombre más pequeño */
+                .producto span.nombre {
+                    font-size: 14px;
+                }
+
+        .mensaje {
+            margin-top: 20px;
+            color: #3b5fc0;
+            font-weight: bold;
+            animation: fade 1s ease;
+        }
+
+        @keyframes fade {
+            0% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Consulta de Inventario</h1>
+        <input type="text" id="codigo" placeholder="Ingresa el código de barra">
+        <button onclick="buscarProducto()">Buscar</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        async function buscarProducto() {
+            const codigo = document.getElementById('codigo').value.trim();
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.innerHTML = '';
+
+            if (!codigo) {
+                resultadoDiv.innerHTML = '<p class="mensaje">Por favor ingresa un código.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/inventario/buscar?codigo=${codigo}`);
+
+                if (response.status === 404) {
+                    resultadoDiv.innerHTML = '<p class="mensaje">Producto no encontrado.</p>';
+                    return;
+                }
+
+                if (!response.ok) throw new Error('Error al consultar la API');
+
+                const data = await response.json();
+
+                data.forEach(producto => {
+                    let div = document.createElement('div');
+                    div.className = 'producto';
+
+                    for (let key in producto) {
+                        let span = document.createElement('span');
+                        span.textContent = `${key}: ${producto[key] ?? ''}`;
+                        if (key.toLowerCase() === 'nombre') span.classList.add('nombre');
+                        div.appendChild(span);
+                    }
+
+                    resultadoDiv.appendChild(div);
+                });
+
+            } catch (error) {
+                resultadoDiv.innerHTML = `<p class="mensaje">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+
+</body>
+</html>

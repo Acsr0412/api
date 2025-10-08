@@ -1,0 +1,6 @@
+@MiApiPublica_HostAddress = http://localhost:5111
+
+GET {{MiApiPublica_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
